@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. Sınıf Matematik Macerası - Pandora Kutusu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+            user-select: none;
+        }
+        .arcade-card {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e1b4b;
+            border: 4px solid #fbbf24;
+            box-shadow: 0 12px 0 rgba(180, 83, 9, 0.85), 0 20px 35px rgba(0, 0, 0, 0.4);
+        }
+        .btn-opt {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+            border-bottom: 5px solid rgba(0, 0, 0, 0.25);
+        }
+        .btn-opt:hover:not(:disabled) {
+            transform: translateY(-3px);
+        }
+        .btn-opt:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+        .btn-opt.wrong {
+            background: #ef4444 !important;
+            color: #fff !important;
+            border-color: #991b1b !important;
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+        .btn-opt.correct {
+            background: #10b981 !important;
+            color: #fff !important;
+            border-color: #065f46 !important;
+        }
+        @keyframes shakeBox {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-10px) rotate(-4deg); }
+            40% { transform: translateX(10px) rotate(4deg); }
+            60% { transform: translateX(-8px) rotate(-3deg); }
+            80% { transform: translateX(8px) rotate(3deg); }
+        }
+        .shake {
+            animation: shakeBox 0.45s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes floatGlow {
+            0%, 100% { transform: translateY(0px); filter: drop-shadow(0 10px 18px rgba(251,191,36,0.45)); }
+            50% { transform: translateY(-8px); filter: drop-shadow(0 18px 28px rgba(251,191,36,0.75)); }
+        }
+        .float-glow {
+            animation: floatGlow 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- ÜST ANA MENÜ EKRANI -->
+    <div id="menu-screen" class="w-full max-w-4xl text-center space-y-6 py-4">
+        <div class="inline-flex items-center gap-2 bg-amber-400 text-indigo-950 font-bold px-5 py-2 rounded-full text-sm sm:text-base shadow-lg">
+            🎁 PANDORA KUTUSU ÖZEL SÜRÜM • 65 SORU
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-bold tracking-tight drop-shadow-lg text-amber-300">
+            5. Sınıf Matematik Macerası
+        </h1>
+        <p class="text-indigo-100 text-base sm:text-xl max-w-2xl mx-auto">
+            Doğru cevabı bul, <b>Pandora Kutusu</b> açılsın ve çözüm görseli <b>tam ekran</b> karşına çıksın! Yanlışta soru geçilmez, tekrar deneyebilirsin.
+        </p>
+
+        <!-- Bölge Seçim Kartları -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+            <button onclick="startGame('all')" class="col-span-1 sm:col-span-2 lg:col-span-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-indigo-950 font-bold text-xl sm:text-2xl py-5 px-6 rounded-3xl shadow-xl border-b-8 border-orange-700 active:translate-y-1 transition">
+                🚀 Tüm Macerayı Başlat (65 Soru)
+            </button>
+            <button onclick="startGame(0)" class="bg-emerald-500 hover:bg-emerald-400 text-white font-bold p-5 rounded-3xl shadow-lg border-b-8 border-emerald-700 active:translate-y-1 transition text-left">
+                <div class="text-3xl mb-1">🌲</div>
+                <div class="text-xl">Sayılar Ormanı</div>
+                <div class="text-sm text-emerald-100">15 Soru • Bölük & Yuvarlama</div>
+            </button>
+            <button onclick="startGame(1)" class="bg-sky-500 hover:bg-sky-400 text-white font-bold p-5 rounded-3xl shadow-lg border-b-8 border-sky-700 active:translate-y-1 transition text-left">
+                <div class="text-3xl mb-1">🛒</div>
+                <div class="text-xl">Problemler Köyü</div>
+                <div class="text-sm text-sky-100">20 Soru • En Az / En Çok & Kalan</div>
+            </button>
+            <button onclick="startGame(2)" class="bg-pink-500 hover:bg-pink-400 text-white font-bold p-5 rounded-3xl shadow-lg border-b-8 border-pink-700 active:translate-y-1 transition text-left">
+                <div class="text-3xl mb-1">📐</div>
+                <div class="text-xl">Çokgenler Diyarı</div>
+                <div class="text-sm text-pink-100">15 Soru • Kenar, Açı & Köşegen</div>
+            </button>
+            <button onclick="startGame(3)" class="col-span-1 sm:col-span-2 lg:col-span-3 bg-purple-500 hover:bg-purple-400 text-white font-bold p-5 rounded-3xl shadow-lg border-b-8 border-purple-700 active:translate-y-1 transition text-center flex items-center justify-center gap-3">
+                <span class="text-3xl">⭕</span>
+                <div class="text-left">
+                    <div class="text-xl">Gizemli Çemberler Vadisi</div>
+                    <div class="text-sm text-purple-100">15 Soru • Kesişen Çember Çizimleri & Üçgenler</div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- OYUN EKRANI -->
+    <div id="game-screen" class="hidden w-full max-w-4xl space-y-4">
+        <!-- Üst Bilgi Barı -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-950/70 backdrop-blur border-2 border-indigo-400/50 rounded-2xl px-4 py-3 shadow-lg">
+            <button onclick="goMenu()" class="bg-indigo-700 hover:bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-sm border-b-4 border-indigo-900">
+                ← Menü
+            </button>
+            <div id="zone-badge" class="font-bold text-amber-300 text-base sm:text-lg"></div>
+            <div class="flex items-center gap-4 text-sm sm:text-base font-bold">
+                <span class="bg-indigo-800 px-3 py-1 rounded-xl">Soru: <span id="q-progress">1/65</span></span>
+                <span class="bg-amber-500 text-indigo-950 px-3 py-1 rounded-xl">⭐ <span id="score">0</span></span>
+            </div>
+        </div>
+
+        <!-- Pandora Kutusu Sahnesi -->
+        <div class="flex flex-col items-center justify-center py-2">
+            <div id="pandora-box" class="float-glow transition-transform">
+                <svg width="130" height="110" viewBox="0 0 140 120">
+                    <!-- Kutu Gövdesi -->
+                    <rect x="22" y="48" width="96" height="62" rx="10" fill="#7c2d12" stroke="#fbbf24" stroke-width="5"/>
+                    <rect x="30" y="56" width="80" height="46" rx="6" fill="#9a3412"/>
+                    <!-- Altın Şeritler -->
+                    <rect x="62" y="48" width="16" height="62" fill="#fbbf24"/>
+                    <rect x="22" y="72" width="96" height="12" fill="#f59e0b"/>
+                    <!-- Kapak -->
+                    <path d="M18 48 Q70 10 122 48 Z" fill="#b45309" stroke="#fbbf24" stroke-width="5"/>
+                    <circle cx="70" cy="48" r="10" fill="#fde047" stroke="#92400e" stroke-width="3"/>
+                    <!-- Parıltılar -->
+                    <circle cx="15" cy="28" r="4" fill="#fde047"/>
+                    <circle cx="126" cy="24" r="5" fill="#fef08a"/>
+                    <circle cx="70" cy="12" r="3" fill="#fff"/>
+                </svg>
+            </div>
+            <div id="feedback-msg" class="h-7 text-lg font-bold text-amber-300 mt-1"></div>
+        </div>
+
+        <!-- Soru Kartı -->
+        <div class="arcade-card rounded-3xl p-5 sm:p-8 space-y-6">
+            <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-indigo-950 text-center leading-snug"></h2>
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+        </div>
+    </div>
+
+    <!-- TAM EKRAN (FULLSCREEN) PANDORA GÖRSEL KATMANI -->
+    <div id="reveal-overlay" class="hidden fixed inset-0 z-50 bg-indigo-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8">
+        <div class="pop-in w-full max-w-4xl bg-white text-indigo-950 rounded-3xl border-8 border-amber-400 shadow-2xl p-5 sm:p-8 flex flex-col items-center gap-4 max-h-[95vh] overflow-y-auto">
+            <div class="inline-flex items-center gap-2 bg-emerald-500 text-white font-bold px-5 py-1.5 rounded-full text-lg shadow">
+                🎉 Doğru Cevap: <span id="reveal-label"></span>
+            </div>
+            <div id="reveal-svg-container" class="w-full flex items-center justify-center bg-indigo-50 rounded-2xl p-4 border-2 border-indigo-200 min-h-[220px] sm:min-h-[300px]"></div>
+            <p id="reveal-exp" class="text-center text-base sm:text-xl font-semibold text-indigo-900 max-w-2xl"></p>
+            <button onclick="nextQuestion()" class="w-full sm:w-auto bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-indigo-950 font-bold text-xl px-10 py-4 rounded-2xl shadow-lg border-b-4 border-orange-700 active:translate-y-1 transition">
+                Sonraki Soru →
+            </button>
+        </div>
+    </div>
+
+    <!-- BİTİŞ / ŞAMPİYONLUK EKRANI -->
+    <div id="end-screen" class="hidden w-full max-w-2xl arcade-card rounded-3xl p-8 text-center space-y-5">
+        <div class="text-7xl">🏆</div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-indigo-950">Tebrikler, Matematik Şampiyonu!</h2>
+        <p class="text-lg sm:text-xl text-indigo-800">Tüm soruları başarıyla tamamladın.</p>
+        <div class="bg-amber-100 border-4 border-amber-400 rounded-2xl py-4 px-6 inline-block">
+            <div class="text-sm font-bold text-amber-800">TOPLAM PUAN</div>
+            <div id="final-score" class="text-4xl font-bold text-indigo-950">0</div>
+        </div>
+        <div class="pt-4">
+            <button onclick="goMenu()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl px-8 py-4 rounded-2xl border-b-4 border-indigo-900 shadow-lg">
+                Ana Menüye Dön
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const ZONES = [
+            '🌲 Sayılar Ormanı',
+            '🛒 Problemler Köyü',
+            '📐 Çokgenler Diyarı',
+            '⭕ Gizemli Çemberler Vadisi'
+        ];
+
+        const ALL_QUESTIONS = [
+            // 1. BÖLGE: SAYILAR ORMANI (15 SORU)
+            { z: 0, q: '"Altı yüz elli dört bin üç yüz yirmi bir" sayısının rakamlarla yazılışı hangisidir?', opts: ['654 321', '645 321', '654 231', '605 432'], c: 0 },
+            { z: 0, q: '308 245 sayısının okunuşu aşağıdakilerden hangisidir?', opts: ['Üç yüz seksen bin iki yüz kırk beş', 'Üç yüz sekiz bin iki yüz kırk beş', 'Üç milyon sekiz bin kırk beş', 'Otuz sekiz bin iki yüz kırk beş'], c: 1 },
+            { z: 0, q: '"Yedi milyon iki yüz bin elli" sayısının rakamla yazılışında kaç tane sıfır (0) vardır?', opts: ['3', '4', '5', '6'], c: 2 },
+            { z: 0, q: '4 825 139 sayısındaki 8 rakamının basamak değeri kaçtır?', opts: ['8 000', '80 000', '800 000', '8 000 000'], c: 2 },
+            { z: 0, q: '12 345 678 sayısının milyonlar bölüğündeki sayı kaçtır?', opts: ['12', '345', '678', '123'], c: 0 },
+            { z: 0, q: '542 301 sayısında binler basamağındaki rakam ile yüzler basamağındaki rakamın toplamı kaçtır?', opts: ['4', '5', '6', '7'], c: 1 },
+            { z: 0, q: 'Okunuşu "Dokuz milyon dokuz yüz dokuz bin dokuz" olan sayı hangisidir?', opts: ['9 909 009', '9 090 009', '9 990 009', '9 900 909'], c: 0 },
+            { z: 0, q: '730 045 sayısının birler bölüğündeki sayı kaçtır?', opts: ['730', '45', '300', '450'], c: 1 },
+            { z: 0, q: '"Yüz iki milyon otuz bin dört" sayısının yazılışı hangisidir?', opts: ['102 030 004', '102 300 004', '120 030 004', '102 003 004'], c: 0 },
+            { z: 0, q: '605 421 sayısındaki en büyük basamak değerine sahip rakam hangisidir?', opts: ['5', '4', '6', '2'], c: 2 },
+            { z: 0, q: '4, 0, 7, 1, 9, 2 rakamlarını birer kez kullanarak yazılabilecek en büyük 6 basamaklı sayı kaçtır?', opts: ['974 210', '974 120', '947 210', '972 410'], c: 0 },
+            { z: 0, q: '534 812 sayısının binler bölüğü ile birler bölüğü yer değiştirirse yeni sayı kaç olur?', opts: ['812 534', '534 218', '812 435', '218 534'], c: 0 },
+            { z: 0, q: 'Birler bölüğü 125, binler bölüğü 804, milyonlar bölüğü 7 olan sayı kaçtır?', opts: ['7 804 125', '7 125 804', '804 7 125', '7 840 125'], c: 0 },
+            { z: 0, q: '802 540 sayısındaki 0 rakamlarının basamak değerleri toplamı kaçtır?', opts: ['0', '10', '100', '1 000'], c: 0 },
+            { z: 0, q: '3 450 129 sayısını en yakın binliğe yuvarladığımızda hangi sayıyı elde ederiz?', opts: ['3 450 000', '3 451 000', '3 450 100', '3 400 000'], c: 0 },
+
+            // 2. BÖLGE: PROBLEMLER KÖYÜ (20 SORU) - Karma Gerçek Yaşam Problemleri (3 adet "en az")
+            { z: 1, q: 'Bir ilçe kütüphanesinde 1 485 hikâye ve 940 roman vardır. Her raf en fazla 45 kitap aldığına göre tüm kitapları yerleştirmek için en az kaç raf gerekir?', opts: ['53 raf', '54 raf', '55 raf', '56 raf'], c: 1 },
+            { z: 1, q: 'Bir fırıncı sabah 240 ekmek, öğleden sonra ise sabahkinin 2 katı ekmek satmıştır. Fırıncı gün sonunda toplam kaç ekmek satmıştır?', opts: ['480 ekmek', '620 ekmek', '720 ekmek', '840 ekmek'], c: 2 },
+            { z: 1, q: 'Ceren kumbarasına her gün 15 TL atmaktadır. 25 gün sonunda kumbarasında toplam kaç TL birikir?', opts: ['325 TL', '350 TL', '375 TL', '400 TL'], c: 2 },
+            { z: 1, q: 'Bir fabrikada üretilen 1 735 adet süt kutusu, her kolide en fazla 24 kutu olacak şekilde paketlenecektir. Hiç kutu açıkta kalmaması için en az kaç koli gerekir?', opts: ['71 koli', '72 koli', '73 koli', '74 koli'], c: 2 },
+            { z: 1, q: 'Bir tiyatro salonunda 18 sıra ve her sırada 15 koltuk vardır. Gösteride 210 koltuk dolduğuna göre kaç boş koltuk kalmıştır?', opts: ['50 koltuk', '60 koltuk', '70 koltuk', '80 koltuk'], c: 1 },
+            { z: 1, q: 'Kırtasiyeden tanesi 12 TL olan defterden 5 tane ve tanesi 8 TL olan kalemden 6 tane alan Ali, satıcıya 150 TL verirse kaç TL para üstü alır?', opts: ['32 TL', '42 TL', '48 TL', '52 TL'], c: 1 },
+            { z: 1, q: 'Bir fabrikada her saatte 145 oyuncak üretilmektedir. Bu fabrika günde 8 saat çalışırsa bir haftada (7 gün) kaç oyuncak üretir?', opts: ['7 120', '7 840', '8 120', '8 400'], c: 2 },
+            { z: 1, q: 'Kerem’in 350 TL’si vardır. Ablasının parası Kerem’in parasının 2 katından 75 TL eksiktir. İkisinin toplam kaç TL’si vardır?', opts: ['875 TL', '925 TL', '975 TL', '1 025 TL'], c: 2 },
+            { z: 1, q: '4 kardeş 1 200 TL’lik bir hediyeyi eşit olarak paylaşacaktır. Kardeşlerden biri kendi payı için 500 TL verirse kaç TL para üstü alır?', opts: ['150 TL', '200 TL', '250 TL', '300 TL'], c: 1 },
+            { z: 1, q: 'Bir manav 15 kasa elma almıştır. Her kasada 12 kg elma vardır. Manav elmaların kilogramını 20 TL’den satarsa toplam kaç TL kazanır?', opts: ['3 200 TL', '3 400 TL', '3 600 TL', '3 800 TL'], c: 2 },
+            { z: 1, q: '4 pantolon ve 3 gömlek toplam 2 450 TL tutmuştur. Bir gömlek 250 TL olduğuna göre bir pantolon kaç TL’dir?', opts: ['400 TL', '425 TL', '450 TL', '475 TL'], c: 1 },
+            { z: 1, q: 'Bir kütüphanedeki 840 kitap her rafa eşit sayıda olacak şekilde 24 rafa dizilecektir. Her rafa kaç kitap düşer?', opts: ['32 kitap', '34 kitap', '35 kitap', '36 kitap'], c: 2 },
+            { z: 1, q: 'Otobüs biletinin 320 TL olduğu bir yolculukta 4 kişilik bir aile gidiş-dönüş biletleri için toplam kaç TL öder?', opts: ['1 280 TL', '2 240 TL', '2 560 TL', '2 880 TL'], c: 2 },
+            { z: 1, q: 'Bir çiftlikte 45 inek ve 60 tavuk vardır. Bu çiftlikteki hayvanların toplam ayak sayısı kaçtır?', opts: ['240 ayak', '280 ayak', '300 ayak', '320 ayak'], c: 2 },
+            { z: 1, q: 'Bir su deposunda 1 500 litre su vardır. Depodan her gün 75 litre su tüketilirse depo kaç gün sonra tamamen boşalır?', opts: ['15 gün', '18 gün', '20 gün', '25 gün'], c: 2 },
+            { z: 1, q: 'Bir okul gezisine 130 öğrenci katılıyor. Her otobüs 40 öğrenci aldığına göre tüm öğrencilerin gitmesi için en az kaç otobüs gerekir?', opts: ['3 otobüs', '4 otobüs', '5 otobüs', '6 otobüs'], c: 1 },
+            { z: 1, q: '85 TL parası olan Kerem, tanesi 12 TL olan kalemlerden en fazla kaç tane alabilir?', opts: ['6 tane', '7 tane', '8 tane', '9 tane'], c: 1 },
+            { z: 1, q: '1 200 kg patatesi 25 kg’lık çuvallara doldurmak isteyen bir çiftçiye kaç çuval gerekir?', opts: ['44 çuval', '46 çuval', '48 çuval', '50 çuval'], c: 2 },
+            { z: 1, q: '95 cm uzunluğundaki bir kurdele 15 cm’lik eş parçalara ayrıldığında geriye kaç cm kurdele artar?', opts: ['4 cm', '5 cm', '6 cm', '7 cm'], c: 1 },
+            { z: 1, q: 'Bir bölme işleminde bölen 15, bölüm 9 ve kalan 6 olduğuna göre bölünen sayı kaçtır?', opts: ['135', '139', '141', '145'], c: 2 },
+
+            // 3. BÖLGE: ÇOKGENLER DİYARI (15 SORU)
+            { z: 2, q: 'En az kaç kenarı olan kapalı geometrik şekle çokgen denir?', opts: ['2 kenar', '3 kenar', '4 kenar', '5 kenar'], c: 1 },
+            { z: 2, q: 'Bir altıgenin toplam kaç tane köşesi vardır?', opts: ['4', '5', '6', '7'], c: 2 },
+            { z: 2, q: 'Bütün kenar uzunlukları ve iç açılarının ölçüleri eşit olan dörtgene ne ad verilir?', opts: ['Dikdörtgen', 'Kare', 'Paralelkenar', 'Yamuk'], c: 1 },
+            { z: 2, q: 'Bir üçgenin iç açılarının ölçüleri toplamı kaç derecedir?', opts: ['90°', '180°', '270°', '360°'], c: 1 },
+            { z: 2, q: 'Bir yedigenin kaç tane kenarı vardır?', opts: ['5', '6', '7', '8'], c: 2 },
+            { z: 2, q: 'Açılarından biri 90° olan bir üçgene ne ad verilir?', opts: ['Dar açılı üçgen', 'Dik açılı üçgen', 'Geniş açılı üçgen', 'Eşkenar üçgen'], c: 1 },
+            { z: 2, q: 'Bir beşgenin kaç tane köşegeni vardır?', opts: ['3', '4', '5', '6'], c: 2 },
+            { z: 2, q: 'Kenar uzunlukları 6 cm, 6 cm ve 9 cm olan bir üçgenin çeşidi nedir?', opts: ['Çeşitkenar', 'Eşkenar', 'İkizkenar', 'Dik üçgen'], c: 2 },
+            { z: 2, q: 'Çevresi 48 cm olan düzgün bir altıgenin bir kenar uzunluğu kaç cm’dir?', opts: ['6 cm', '7 cm', '8 cm', '9 cm'], c: 2 },
+            { z: 2, q: 'Bir dörtgenin iç açılarının ölçüleri toplamı kaç derecedir?', opts: ['180°', '270°', '360°', '450°'], c: 2 },
+            { z: 2, q: 'Dikdörtgen ile karenin ortak olan en belirgin açı özelliği nedir?', opts: ['Tüm açıları 60°dir', 'Tüm iç açıları 90°dir', 'Köşegeni yoktur', '3 kenarlıdır'], c: 1 },
+            { z: 2, q: 'İki iç açısı 50° ve 60° olan bir üçgenin üçüncü iç açısı kaç derecedir?', opts: ['60°', '70°', '80°', '90°'], c: 1 },
+            { z: 2, q: 'Karşılıklı kenarları eşit, tüm iç açıları 90° olan ama tüm kenarları eşit olmayan dörtgene ne denir?', opts: ['Kare', 'Eşkenar dörtgen', 'Dikdörtgen', 'Üçgen'], c: 2 },
+            { z: 2, q: 'Üçgenlerin neden köşegeni yoktur?', opts: ['Çok küçük olduğu için', 'Ardışık olmayan köşesi olmadığı için', 'Açıları 90° olmadığı için', 'Çember olduğu için'], c: 1 },
+            { z: 2, q: 'Bir sekizgenin kenar sayısı ile köşe sayısının toplamı kaçtır?', opts: ['12', '14', '16', '18'], c: 2 },
+
+            // 4. BÖLGE: GİZEMLİ ÇEMBERLER VADİSİ (15 SORU)
+            { z: 3, q: 'İki çember düzlemde en fazla kaç noktada kesişebilir?', opts: ['1 noktada', '2 noktada', '3 noktada', '4 noktada'], c: 1 },
+            { z: 3, q: 'Yarıçapları eşit (eş) iki çember iki noktada kesiştiğinde, merkezleri ile kesişim noktalarından birini birleştirirsek hangi tür üçgen oluşur?', opts: ['İkizkenar üçgen', 'Çeşitkenar üçgen', 'Dik üçgen', 'Geniş açılı'], c: 0 },
+            { z: 3, q: 'Bir çemberin merkezi ile üzerindeki herhangi bir noktayı birleştiren doğru parçasına ne ad verilir?', opts: ['Çap', 'Yarıçap', 'Kiriş', 'Köşegen'], c: 1 },
+            { z: 3, q: 'Yarıçapı 5 cm olan bir çemberin çapı kaç cm’dir?', opts: ['5 cm', '8 cm', '10 cm', '15 cm'], c: 2 },
+            { z: 3, q: 'İki çemberin merkezleri arasındaki uzaklık, yarıçapları toplamından küçükse bu iki çember için ne söylenebilir?', opts: ['Hiç kesişmez', 'İki noktada kesişir', 'Aynı çemberdir', 'Doğru olur'], c: 1 },
+            { z: 3, q: 'Yarıçapları 4 cm ve 6 cm olan kesişen iki çemberin merkezleri ve kesişim noktası ile oluşan üçgenin iki kenar uzunluğu kaçar cm’dir?', opts: ['4 cm ve 6 cm', '2 cm ve 10 cm', '4 cm ve 4 cm', '6 cm ve 6 cm'], c: 0 },
+            { z: 3, q: 'İki eş çember kesiştiğinde oluşan üçgenin iki kenarı yarıçap (r) kadardır. Üçüncü kenar neyi birleştirir?', opts: ['İki çemberin merkezlerini', 'Çapları', 'Köşegenleri', 'Dış noktaları'], c: 0 },
+            { z: 3, q: 'Kesişen iki çemberin merkezlerini birleştiren doğru parçasına ne ad verilir?', opts: ['Merkezler arası doğru parçası', 'Kiriş', 'Çap', 'Yarıçap'], c: 0 },
+            { z: 3, q: 'Çember çizmek için kullandığımız matematiksel araç hangisidir?', opts: ['Gönye', 'İletki', 'Pergel', 'Cetvel'], c: 2 },
+            { z: 3, q: 'Yarıçapı 7 cm olan eş iki çember kesiştiğinde merkezler ile kesişim noktası arasındaki iki kenarın uzunlukları nedir?', opts: ['7 cm ve 7 cm', '14 cm ve 14 cm', '7 cm ve 14 cm', '5 cm ve 7 cm'], c: 0 },
+            { z: 3, q: 'Bir üçgenin iki kenar uzunluğu birbirine eşitse bu üçgene ne ad verilir?', opts: ['İkizkenar üçgen', 'Çeşitkenar üçgen', 'Dik üçgen', 'Kare'], c: 0 },
+            { z: 3, q: 'İki eş çember kesiştiğinde oluşan üçgenin eşkenar üçgen olması için merkezler arası uzaklık ne olmalıdır?', opts: ['Yarıçapa eşit (r)', 'Çapa eşit (2r)', 'Sıfır', 'Yarıçapın 3 katı'], c: 0 },
+            { z: 3, q: 'Çember üzerinde alınan iki noktanın birleştirilmesiyle oluşan ve merkezden geçen en uzun doğru parçasına ne denir?', opts: ['Çap', 'Yarıçap', 'Kiriş', 'Açı'], c: 0 },
+            { z: 3, q: 'Kesişen çemberler yönteminde üçgenin köşeleri hangi özel noktalar olur?', opts: ['Merkezler ve kesişim noktası', 'Sadece merkezler', 'Dış noktalar', 'Rastgele noktalar'], c: 0 },
+            { z: 3, q: 'Yarıçapları 8 cm olan eş iki çemberin merkezleri arası mesafe de 8 cm’dir. Oluşan üçgenin çevresi kaç cm’dir?', opts: ['16 cm', '20 cm', '24 cm', '32 cm'], c: 2 }
+        ];
+
+        let currentPool = [];
+        let currentIdx = 0;
+        let score = 0;
+
+        function startGame(zone) {
+            currentPool = zone === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.z === zone);
+            currentIdx = 0;
+            score = 0;
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('score').textContent = score;
+            loadQuestion();
+        }
+
+        function goMenu() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('reveal-overlay').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        function loadQuestion() {
+            const q = currentPool[currentIdx];
+            document.getElementById('zone-badge').textContent = ZONES[q.z];
+            document.getElementById('q-progress').textContent = `${currentIdx + 1}/${currentPool.length}`;
+            document.getElementById('question-text').textContent = q.q;
+            document.getElementById('feedback-msg').textContent = '';
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            const colors = [
+                'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-800',
+                'bg-sky-600 hover:bg-sky-500 text-white border-sky-800',
+                'bg-amber-500 hover:bg-amber-400 text-indigo-950 border-amber-700',
+                'bg-pink-600 hover:bg-pink-500 text-white border-pink-800'
+            ];
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-opt ${colors[i]} font-bold text-lg sm:text-xl py-4 px-5 rounded-2xl text-left flex items-center gap-3 shadow`;
+                btn.innerHTML = `<span class="bg-white/25 rounded-lg px-2.5 py-0.5 text-base">${letters[i]}</span> <span>${opt}</span>`;
+                btn.onclick = () => checkAnswer(i, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx, btn) {
+            const q = currentPool[currentIdx];
+            const box = document.getElementById('pandora-box');
+            const msg = document.getElementById('feedback-msg');
+
+            if (selectedIdx === q.c) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').textContent = score;
+                msg.textContent = '✨ Harika! Pandora Kutusu açılıyor...';
+                showRevealOverlay(q);
+            } else {
+                btn.classList.add('wrong');
+                btn.disabled = true;
+                msg.textContent = '❌ Yanlış! Tekrar dene, soru geçilmedi.';
+                box.classList.remove('shake');
+                void box.offsetWidth;
+                box.classList.add('shake');
+            }
+        }
+
+        function svgProblemBox(emoji, line1, line2, answer) {
+            return `
+                <svg viewBox="0 0 460 210" class="w-full max-w-lg h-auto">
+                    <rect x="8" y="8" width="444" height="194" rx="22" fill="#e0f2fe" stroke="#0284c7" stroke-width="5"/>
+                    <text x="230" y="64" text-anchor="middle" font-size="48">${emoji}</text>
+                    <text x="230" y="106" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">${line1}</text>
+                    <text x="230" y="138" text-anchor="middle" font-size="18" font-weight="600" fill="#0369a1">${line2}</text>
+                    <rect x="125" y="152" width="210" height="38" rx="12" fill="#f59e0b"/>
+                    <text x="230" y="178" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e1b4b">Sonuç: ${answer}</text>
+                </svg>
+            `;
+        }
+
+        function svgIntersectingCircles(labelA, labelB, r1, r2, distLabel) {
+            return `
+                <svg viewBox="0 0 460 260" class="w-full max-w-lg h-auto">
+                    <rect x="8" y="8" width="444" height="244" rx="22" fill="#f5f3ff" stroke="#7c3aed" stroke-width="5"/>
+                    <!-- İki Kesişen Çember -->
+                    <circle cx="175" cy="145" r="82" fill="rgba(99, 102, 241, 0.16)" stroke="#4f46e5" stroke-width="4"/>
+                    <circle cx="285" cy="145" r="82" fill="rgba(236, 72, 153, 0.16)" stroke="#db2777" stroke-width="4"/>
+                    <!-- Üçgen (M1 - A - M2) -->
+                    <polygon points="175,145 285,145 230,84" fill="rgba(251, 191, 36, 0.45)" stroke="#b45309" stroke-width="4"/>
+                    <!-- Merkezler ve Kesişim -->
+                    <circle cx="175" cy="145" r="6" fill="#4f46e5"/>
+                    <circle cx="285" cy="145" r="6" fill="#db2777"/>
+                    <circle cx="230" cy="84" r="6" fill="#b45309"/>
+                    <circle cx="230" cy="206" r="5" fill="#6b7280"/>
+                    <!-- Etiketler -->
+                    <text x="155" y="168" font-size="16" font-weight="bold" fill="#312e81">${labelA}</text>
+                    <text x="292" y="168" font-size="16" font-weight="bold" fill="#831843">${labelB}</text>
+                    <text x="230" y="68" text-anchor="middle" font-size="17" font-weight="bold" fill="#92400e">A (Kesişim)</text>
+                    <text x="180" y="108" font-size="15" font-weight="bold" fill="#4f46e5">${r1}</text>
+                    <text x="262" y="108" font-size="15" font-weight="bold" fill="#db2777">${r2}</text>
+                    <text x="230" y="168" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400e">${distLabel}</text>
+                </svg>
+            `;
+        }
+
+        function getRevealData(q) {
+            const qt = q.q.toLowerCase();
+            const ans = q.opts[q.c];
+
+            // 1. BÖLGE: SAYILAR ORMANI
+            if (q.z === 0) {
+                return {
+                    label: ans,
+                    exp: `Harika! Sayılar Ormanı sorusunun doğru cevabı: ${ans}.`,
+                    svg: svgProblemBox('🌲', 'Bölük & Basamak Analizi', 'Doğru sayı / değer bulundu!', ans)
+                };
+            }
+
+            // 2. BÖLGE: PROBLEMLER KÖYÜ
+            if (q.z === 1) {
+                if (qt.includes('ilçe kütüphanesinde')) return { label: '54 raf', exp: 'Toplam: 1 485 + 940 = 2 425 kitap. 2 425 ÷ 45 = 53 kalan 40. Kalan 40 kitap için +1 raf gerekir: 54 raf.', svg: svgProblemBox('📚', '2 425 ÷ 45 = 53 (Kalan: 40 kitap)', 'Kalan 40 kitap için +1 raf gerekir', '54 raf') };
+                if (qt.includes('fırıncı')) return { label: '720 ekmek', exp: 'Öğleden sonra: 240 × 2 = 480 ekmek. Toplam: 240 + 480 = 720 ekmek.', svg: svgProblemBox('🥖', 'Sabah: 240 | Öğleden sonra: 480', 'Toplam: 240 + 480 = 720', '720 ekmek') };
+                if (qt.includes('ceren')) return { label: '375 TL', exp: 'Her gün 15 TL × 25 gün = 375 TL birikir.', svg: svgProblemBox('💰', '15 TL × 25 gün', 'Düzenli birikim hesabı', '375 TL') };
+                if (qt.includes('süt kutusu')) return { label: '73 koli', exp: '1 735 ÷ 24 = 72 kalan 7. Kalan 7 kutu açıkta kalmasın diye 72 + 1 = 73 koli gerekir.', svg: svgProblemBox('🥛', '1 735 ÷ 24 = 72 (Kalan: 7 kutu)', 'Kalan 7 kutu için +1 koli gerekir', '73 koli') };
+                if (qt.includes('tiyatro')) return { label: '60 koltuk', exp: 'Toplam koltuk: 18 × 15 = 270. Boş koltuk: 270 − 210 = 60.', svg: svgProblemBox('🎭', '18 × 15 = 270 koltuk', '270 − 210 = 60 boş koltuk', '60 koltuk') };
+                if (qt.includes('kırtasiyeden')) return { label: '42 TL', exp: 'Defter: 5 × 12 = 60 TL, Kalem: 6 × 8 = 48 TL. Toplam: 108 TL. Para üstü: 150 − 108 = 42 TL.', svg: svgProblemBox('🛒', '60 + 48 = 108 TL tuttu', 'Para üstü: 150 − 108 = 42 TL', '42 TL') };
+                if (qt.includes('oyuncak')) return { label: '8 120', exp: 'Günlük: 145 × 8 = 1 160 oyuncak. Haftalık: 1 160 × 7 = 8 120 oyuncak.', svg: svgProblemBox('🧸', '145 × 8 = 1 160 (1 gün)', '1 160 × 7 = 8 120 (7 gün)', '8 120') };
+                if (qt.includes('ablasının parası')) return { label: '975 TL', exp: 'Abla: (350 × 2) − 75 = 625 TL. İkisinin toplamı: 350 + 625 = 975 TL.', svg: svgProblemBox('👧', 'Kerem: 350 TL | Abla: 625 TL', 'Toplam: 350 + 625 = 975 TL', '975 TL') };
+                if (qt.includes('4 kardeş')) return { label: '200 TL', exp: 'Kişi başı pay: 1 200 ÷ 4 = 300 TL. Para üstü: 500 − 300 = 200 TL.', svg: svgProblemBox('🎁', '1 200 ÷ 4 = 300 TL (pay)', '500 − 300 = 200 TL para üstü', '200 TL') };
+                if (qt.includes('manav')) return { label: '3 600 TL', exp: 'Toplam elma: 15 × 12 = 180 kg. Kazanç: 180 × 20 = 3 600 TL.', svg: svgProblemBox('🍎', '15 × 12 = 180 kg elma', '180 × 20 TL = 3 600 TL', '3 600 TL') };
+                if (qt.includes('pantolon')) return { label: '425 TL', exp: '3 gömlek: 3 × 250 = 750 TL. 4 pantolon: 2 450 − 750 = 1 700 TL. 1 pantolon: 1 700 ÷ 4 = 425 TL.', svg: svgProblemBox('👖', '2 450 − 750 = 1 700 TL (4 pantolon)', '1 700 ÷ 4 = 425 TL', '425 TL') };
+                if (qt.includes('840 kitap')) return { label: '35 kitap', exp: '840 ÷ 24 = 35 kitap.', svg: svgProblemBox('📚', '840 ÷ 24 = 35', 'Her rafa eşit sayıda kitap düşer', '35 kitap') };
+                if (qt.includes('otobüs biletinin')) return { label: '2 560 TL', exp: 'Gidiş: 4 × 320 = 1 280 TL. Gidiş-dönüş: 1 280 × 2 = 2 560 TL.', svg: svgProblemBox('🚌', '4 × 320 = 1 280 TL (gidiş)', 'Gidiş-dönüş: 1 280 × 2 = 2 560 TL', '2 560 TL') };
+                if (qt.includes('inek')) return { label: '300 ayak', exp: 'İnek: 45 × 4 = 180 ayak. Tavuk: 60 × 2 = 120 ayak. Toplam: 180 + 120 = 300 ayak.', svg: svgProblemBox('🐄', '45×4 = 180 | 60×2 = 120', 'Toplam: 180 + 120 = 300 ayak', '300 ayak') };
+                if (qt.includes('su deposunda')) return { label: '20 gün', exp: '1 500 ÷ 75 = 20 gün sonra depo tamamen boşalır.', svg: svgProblemBox('💧', '1 500 ÷ 75 = 20', 'Depo 20 günde tamamen boşalır', '20 gün') };
+                if (qt.includes('130 öğrenci')) return { label: '4 otobüs', exp: '130 ÷ 40 = 3 kalan 10. Kalan 10 öğrenci için 1 otobüs daha gerekir: 3 + 1 = 4 otobüs.', svg: svgProblemBox('🚌', '130 ÷ 40 = 3 (Kalan: 10 öğrenci)', 'Kalan 10 kişi için +1 otobüs gerekir', '4 otobüs') };
+                if (qt.includes('85 tl parası')) return { label: '7 kalem', exp: '85 ÷ 12 = 7 kalan 1. Kalan 1 TL ile yeni kalem alınamaz; en fazla 7 kalem alınır.', svg: svgProblemBox('✏️', '85 ÷ 12 = 7 (Kalan: 1 TL)', '1 TL ile kalem alınamaz → Kalan atılır', '7 kalem') };
+                if (qt.includes('patatesi')) return { label: '48 çuval', exp: '1 200 ÷ 25 = 48 çuval gerekir.', svg: svgProblemBox('🥔', '1 200 ÷ 25 = 48', 'Tam 48 çuvala dolar', '48 çuval') };
+                if (qt.includes('95 cm')) return { label: '5 cm', exp: '95 ÷ 15 = 6 kalan 5 cm. Geriye 5 cm kurdele artar.', svg: svgProblemBox('🎀', '95 ÷ 15 = 6 parça', 'Kalan (artan): 5 cm kurdele', '5 cm') };
+                if (qt.includes('bölen 15, bölüm 9')) return { label: '141', exp: 'Bölünen = (Bölen × Bölüm) + Kalan = (15 × 9) + 6 = 135 + 6 = 141.', svg: svgProblemBox('➗', '(15 × 9) + 6 = 135 + 6', 'Bölünen = 141', '141') };
+                return { label: ans, exp: `Doğru cevap: ${ans}.`, svg: svgProblemBox('🧮', 'İşlem adımlarını kontrol et', `Sonuç: ${ans}`, ans) };
+            }
+
+            // 3. BÖLGE: ÇOKGENLER DİYARI
+            if (q.z === 2) {
+                return {
+                    label: ans,
+                    exp: `Doğru cevap: ${ans}. Çokgen özelliklerini harika biliyorsun!`,
+                    svg: svgProblemBox('📐', 'Çokgenler Diyarı', 'Kenar • Köşe • Açı Özellikleri', ans)
+                };
+            }
+
+            // 4. BÖLGE: GİZEMLİ ÇEMBERLER VADİSİ
+            if (qt.includes('8 cm')) return { label: '24 cm', exp: '8 + 8 + 8 = 24 cm (Eşkenar üçgen)!', svg: svgIntersectingCircles('M1', 'M2', '8 cm', '8 cm', '8 cm') };
+            if (qt.includes('4 cm ve 6 cm')) return { label: '4 cm ve 6 cm', exp: 'Üçgenin iki kenarı çemberlerin yarıçaplarıdır (4 cm ve 6 cm).', svg: svgIntersectingCircles('M1', 'M2', '4 cm', '6 cm', 'Merkezler arası') };
+            if (qt.includes('7 cm')) return { label: '7 cm ve 7 cm', exp: 'Eş çemberlerin yarıçapları eşit olduğu için iki kenar 7 cm olur.', svg: svgIntersectingCircles('M1', 'M2', '7 cm', '7 cm', 'Merkezler arası') };
+            return {
+                label: ans,
+                exp: `Harika! Kesişen çemberlerin merkezleri (M1, M2) ve kesişim noktası (A) ile üçgen oluşur.`,
+                svg: svgIntersectingCircles('M1', 'M2', 'r', 'r', 'Merkezler arası')
+            };
+        }
+
+        function showRevealOverlay(q) {
+            const data = getRevealData(q);
+            document.getElementById('reveal-label').textContent = data.label;
+            document.getElementById('reveal-svg-container').innerHTML = data.svg;
+            document.getElementById('reveal-exp').textContent = data.exp;
+            document.getElementById('reveal-overlay').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            document.getElementById('reveal-overlay').classList.add('hidden');
+            currentIdx++;
+            if (currentIdx >= currentPool.length) {
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('end-screen').classList.remove('hidden');
+            } else {
+                loadQuestion();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !document.getElementById('reveal-overlay').classList.contains('hidden')) {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
